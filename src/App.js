@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { User, Code, Briefcase, FolderGit2, Mail, ChevronDown, Github, Linkedin, Terminal, Database, Brain, Cpu, FileText, Menu, X } from 'lucide-react';
+import { User, Code, Briefcase, FolderGit2, Mail, ChevronDown, Github, Linkedin, Terminal, Database, Brain, Cpu, FileText, Menu, X, Layout, Sidebar, ChevronsLeft, ChevronsRight, PanelLeft, Award, Trophy } from 'lucide-react';
 
 /* Custom Hook for the Neural Network Canvas Background */
 const useNeuralBackground = () => {
@@ -13,10 +13,9 @@ const useNeuralBackground = () => {
     let particles = [];
     
     // Configuration
-    // Reduce particle count on mobile for performance
     const isMobile = window.innerWidth < 768;
     const particleCount = isMobile ? 30 : 60;
-    const connectionDistance = 150;
+    const connectionDistance = isMobile ? 100 : 150;
     const mouseDistance = 200;
 
     const resize = () => {
@@ -37,11 +36,9 @@ const useNeuralBackground = () => {
         this.x += this.vx;
         this.y += this.vy;
 
-        // Bounce off edges
         if (this.x < 0 || this.x > width) this.vx *= -1;
         if (this.y < 0 || this.y > height) this.vy *= -1;
 
-        // Mouse interaction (repel)
         const dx = mouse.x - this.x;
         const dy = mouse.y - this.y;
         const distance = Math.sqrt(dx * dx + dy * dy);
@@ -86,7 +83,6 @@ const useNeuralBackground = () => {
         particle.update(mouse);
         particle.draw();
 
-        // Connect particles
         for (let j = index; j < particles.length; j++) {
           const dx = particles[index].x - particles[j].x;
           const dy = particles[index].y - particles[j].y;
@@ -119,24 +115,23 @@ const useNeuralBackground = () => {
   return <canvas ref={canvasRef} className="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none bg-slate-950" />;
 };
 
-/* Hologram Hero Component (Three.js Powered) */
+/* Hologram Hero Component */
 const HologramHero = () => {
   const [isActive, setIsActive] = useState(false);
   const mountRef = useRef(null);
   const [isThreeLoaded, setIsThreeLoaded] = useState(false);
 
-  // Auto-cycle effect
+  // Continuous Loop Effect
   useEffect(() => {
-    const initialTimer = setTimeout(() => setIsActive(true), 500);
-    return () => clearTimeout(initialTimer);
-  }, []);
-
-  useEffect(() => {
-    let revertTimer;
+    let timer;
     if (isActive) {
-      revertTimer = setTimeout(() => setIsActive(false), 5000);
+      // If active, keep open for 5 seconds then close
+      timer = setTimeout(() => setIsActive(false), 5000);
+    } else {
+      // If inactive, wait 5 seconds then open
+      timer = setTimeout(() => setIsActive(true), 5000);
     }
-    return () => clearTimeout(revertTimer);
+    return () => clearTimeout(timer);
   }, [isActive]);
 
   // Load Three.js safely
@@ -153,7 +148,7 @@ const HologramHero = () => {
 
   // Initialize Scene when Active
   useEffect(() => {
-    if (!isActive || !isThreeLoaded || !mountRef.current) return;
+    if (!isThreeLoaded || !mountRef.current) return;
 
     const THREE = window.THREE;
     const width = mountRef.current.clientWidth;
@@ -177,16 +172,24 @@ const HologramHero = () => {
       canvas.height = 512;
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Glow effect settings
       ctx.shadowColor = '#06b6d4';
       ctx.shadowBlur = 25;
+
+      // Main Text ("PARAMVEER")
       ctx.font = 'bold 120px "Courier New", monospace';
       ctx.fillStyle = '#ccfbf1';
       ctx.textAlign = 'center';
-      ctx.fillText(text, canvas.width / 2, canvas.height / 2 - 20);
-      ctx.font = '60px "Courier New", monospace';
-      ctx.fillStyle = '#22d3ee';
-      ctx.shadowBlur = 15;
-      ctx.fillText(subtext, canvas.width / 2, canvas.height / 2 + 80);
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2 - 30);
+
+      // Sub Text ("SINGH")
+      ctx.font = 'bold 110px "Courier New", monospace'; 
+      ctx.fillStyle = '#67e8f9'; 
+      ctx.shadowBlur = 30; 
+      ctx.fillText(subtext, canvas.width / 2, canvas.height / 2 + 90);
+
+      // Scanlines on text
       ctx.fillStyle = 'rgba(0,0,0,0.3)';
       for(let i = 0; i < canvas.height; i+=4) {
         ctx.fillRect(0, i, canvas.width, 2);
@@ -221,7 +224,6 @@ const HologramHero = () => {
     beam.position.y = 2; 
     scene.add(beam);
 
-    // Mouse Interaction
     let mouseX = 0;
     let mouseY = 0;
     const onMouseMove = (event) => {
@@ -232,7 +234,6 @@ const HologramHero = () => {
     };
     mountRef.current.addEventListener('mousemove', onMouseMove);
 
-    // Responsive Resize Logic
     const handleResize = () => {
       if (!mountRef.current) return;
       const w = mountRef.current.clientWidth;
@@ -243,7 +244,6 @@ const HologramHero = () => {
     };
     window.addEventListener('resize', handleResize);
 
-    // Animation Loop
     let time = 0;
     let animationFrameId;
     let revealProgress = 0;
@@ -298,21 +298,26 @@ const HologramHero = () => {
        beamMat.dispose();
        renderer.dispose();
     };
-  }, [isActive, isThreeLoaded]);
+  }, [isThreeLoaded]);
 
   return (
-    <div className="relative w-full md:w-[400px] h-[300px] flex items-center justify-center perspective-1000">
-      {!isActive ? (
-        <div className="z-10 animate-in fade-in zoom-in duration-500">
+    <div className="relative w-full md:w-[400px] h-[250px] md:h-[400px] flex items-center justify-center perspective-1000">
+      
+      {/* Button Wrapper with Smooth Transition */}
+      <div 
+        className={`absolute inset-0 z-20 flex items-center justify-center transition-all duration-1000 ease-in-out transform ${
+          isActive ? 'opacity-0 scale-90 pointer-events-none' : 'opacity-100 scale-100'
+        }`}
+      >
           <button
             onClick={() => setIsActive(true)}
-            className="group relative px-8 py-4 bg-slate-900/80 backdrop-blur-md border border-cyan-500/50 rounded-lg overflow-hidden transition-all hover:scale-105 hover:shadow-[0_0_30px_rgba(6,182,212,0.4)]"
+            className="group relative px-6 md:px-8 py-3 md:py-4 bg-slate-900/80 backdrop-blur-md border border-cyan-500/50 rounded-lg overflow-hidden transition-all hover:scale-105 hover:shadow-[0_0_30px_rgba(6,182,212,0.4)]"
           >
              <div className="absolute inset-0 bg-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
              <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_4px,3px_100%] opacity-50 pointer-events-none"></div>
              <div className="relative z-10 flex flex-col items-center gap-1">
-                <span className="font-mono text-cyan-300 text-xs tracking-[0.2em] group-hover:text-white transition-colors">INITIALIZE_ID</span>
-                <span className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 filter drop-shadow-[0_0_5px_rgba(6,182,212,0.8)]">
+                <span className="font-mono text-cyan-300 text-[10px] md:text-xs tracking-[0.2em] group-hover:text-white transition-colors">INITIALIZE_ID</span>
+                <span className="text-lg md:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 filter drop-shadow-[0_0_5px_rgba(6,182,212,0.8)]">
                   WHO I AM
                 </span>
              </div>
@@ -321,179 +326,193 @@ const HologramHero = () => {
              <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-cyan-500"></div>
              <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-cyan-500"></div>
           </button>
-        </div>
-      ) : (
-        <div 
-          ref={mountRef} 
-          className="w-full h-full relative animate-in fade-in duration-1000 cursor-move"
-        >
+      </div>
+
+      {/* Hologram Container - Always Mounted, Toggles Visibility */}
+      <div 
+        ref={mountRef} 
+        className={`absolute inset-0 w-full h-full transition-all duration-1000 ease-in-out transform ${
+          isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-110 pointer-events-none'
+        }`}
+      >
            {!isThreeLoaded && (
               <div className="absolute inset-0 flex items-center justify-center text-cyan-500 font-mono animate-pulse">
                  Loading Matrix...
               </div>
            )}
-           <button 
-             onClick={() => setIsActive(false)}
-             className="absolute bottom-4 left-1/2 -translate-x-1/2 text-cyan-500/30 hover:text-cyan-400 text-[10px] font-mono tracking-[0.3em] transition-colors z-20 cursor-pointer"
-           >
-              CLOSE_PROJECTION
-           </button>
-        </div>
-      )}
+      </div>
     </div>
   );
 };
 
-/* Retro Academic Panel Component */
+/* Retro Academic Panel Component - Updated with closed sidebar by default */
 const AcademicPanel = () => {
   const [activeTab, setActiveTab] = useState('btech');
   const [isExpanded, setIsExpanded] = useState({ sem1: false, sem2: false });
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const toggleSem = (sem) => {
     setIsExpanded(prev => ({ ...prev, [sem]: !prev[sem] }));
   };
 
   return (
-    <div className="h-full min-h-[400px] w-full bg-slate-950 rounded-xl border border-slate-800/60 overflow-hidden flex flex-col md:flex-row shadow-2xl backdrop-blur-sm relative group font-mono">
+    <div className="h-full min-h-[500px] md:min-h-[600px] w-full bg-slate-950 rounded-xl border border-slate-800/60 overflow-hidden flex flex-col shadow-2xl backdrop-blur-sm relative group font-mono transition-all duration-300">
       {/* "Screen" Glow Effect */}
       <div className="absolute inset-0 pointer-events-none bg-cyan-500/5 mix-blend-overlay opacity-50 group-hover:opacity-100 transition-opacity"></div>
       
-      {/* Sidebar - Mobile Stacked */}
-      <div className="w-full md:w-1/3 border-b md:border-b-0 md:border-r border-slate-800 bg-slate-900/50 flex flex-col">
-          {/* Window Header (In Sidebar for mobile layout simplicity) */}
-           <div className="px-4 py-3 flex items-center gap-2 border-b border-slate-800 bg-slate-900/80">
-              <div className="flex gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
-                <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></div>
-                <div className="w-2.5 h-2.5 rounded-full bg-green-500/80"></div>
-              </div>
-              <div className="text-[10px] text-slate-500 font-mono ml-2 truncate">user@portfolio:~/academic</div>
-           </div>
-
-           <div className="p-4 flex flex-col gap-2 overflow-x-auto">
-             <div className="text-xs text-slate-500 mb-2 uppercase tracking-wider hidden md:block">Directory</div>
-             <div className="flex md:flex-col gap-2">
-                {[
-                  { id: 'class10', label: 'class_10.log', icon: FileText },
-                  { id: 'class12', label: 'class_12.log', icon: FileText },
-                  { id: 'btech', label: 'btech_repo', icon: FolderGit2 } 
-                ].map(item => (
-                  <button
-                      key={item.id}
-                      onClick={() => setActiveTab(item.id)}
-                      className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded transition-all text-xs md:text-sm whitespace-nowrap ${activeTab === item.id ? 'bg-cyan-900/30 text-cyan-400 border border-cyan-500/30' : 'text-slate-400 hover:bg-slate-800'}`}
-                  >
-                      <item.icon size={14} />
-                      <span className="md:truncate">{item.label}</span>
-                  </button>
-                ))}
-             </div>
-           </div>
+      {/* Global Window Header */}
+      <div className="px-4 py-3 flex items-center justify-between border-b border-slate-800 bg-slate-900/90 z-20 sticky top-0">
+        <div className="flex items-center gap-4">
+            <div className="flex gap-1.5">
+                <div className="w-2.5 md:w-3 h-2.5 md:h-3 rounded-full bg-red-500/80"></div>
+                <div className="w-2.5 md:w-3 h-2.5 md:h-3 rounded-full bg-yellow-500/80"></div>
+                <div className="w-2.5 md:w-3 h-2.5 md:h-3 rounded-full bg-green-500/80"></div>
+            </div>
+            
+            {/* PERMANENT TOGGLE BUTTON */}
+            <button 
+                onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                className={`
+                  flex items-center gap-2 text-[10px] md:text-xs transition-colors border-l border-slate-700 pl-4
+                  ${isSidebarOpen ? 'text-cyan-400' : 'text-slate-500 hover:text-cyan-400'}
+                `}
+                title={isSidebarOpen ? "Close Directory" : "Open Directory"}
+            >
+                {/* Added animate-pulse when closed to act as the "hint" */}
+                <PanelLeft size={16} className={!isSidebarOpen ? "animate-pulse text-cyan-400" : ""} />
+                <span className="hidden sm:inline opacity-75 hover:opacity-100 transition-opacity">
+                  {isSidebarOpen ? 'Close Directory' : 'Open Directory'}
+                </span>
+            </button>
+        </div>
+        <div className="text-[10px] md:text-xs text-slate-500 font-mono truncate">user@portfolio:~/academic</div>
       </div>
 
-      {/* Display Screen */}
-      <div className="flex-1 p-6 relative overflow-y-auto min-h-[300px]">
-           {/* Scanline overlay */}
-           <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-10 pointer-events-none bg-[length:100%_4px,3px_100%] opacity-20"></div>
-           
-           <div className="relative z-20">
-              {activeTab === 'class10' && (
-                <div className="space-y-4 animate-in fade-in duration-300">
-                  <div className="text-cyan-400 mb-2 border-b border-cyan-500/30 pb-2 inline-block">
-                    $ cat class_10.log
-                  </div>
-                  <div className="grid gap-3 text-slate-300">
-                    <div className="flex justify-between">
-                      <span>Board:</span> <span className="text-white">CBSE</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Year:</span> <span className="text-white">2021</span>
-                    </div>
-                     <div className="flex justify-between items-center bg-slate-800/50 p-2 rounded border-l-2 border-green-500">
-                      <span>CGPA:</span> <span className="text-green-400 font-bold">10.0</span>
-                    </div>
-                    <p className="text-slate-500 italic mt-2 text-xs">// Outstanding performance in Mathematics and Science.</p>
-                  </div>
-                </div>
-              )}
-              
-              {activeTab === 'class12' && (
-                <div className="space-y-4 animate-in fade-in duration-300">
-                   <div className="text-cyan-400 mb-2 border-b border-cyan-500/30 pb-2 inline-block">
-                    $ cat class_12.log
-                  </div>
-                   <div className="grid gap-3 text-slate-300">
-                    <div className="flex justify-between">
-                      <span>Stream:</span> <span className="text-white">Non-Medical (PCM)</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Year:</span> <span className="text-white">2023</span>
-                    </div>
-                     <div className="bg-slate-800/50 p-3 rounded border border-slate-700">
-                      <div className="flex justify-between mb-1 text-xs">
-                          <span>Physics</span> <span className="text-yellow-400">95%</span>
-                      </div>
-                      <div className="flex justify-between mb-1 text-xs">
-                          <span>Maths</span> <span className="text-yellow-400">98%</span>
-                      </div>
-                       <div className="h-1 w-full bg-slate-700 rounded-full mt-2 overflow-hidden">
-                          <div className="h-full bg-cyan-500 w-[96%]"></div>
-                       </div>
-                       <div className="text-right text-xs text-cyan-400 mt-1">Total: 96.2%</div>
-                    </div>
-                  </div>
-                </div>
-              )}
+      <div className="flex flex-col md:flex-row flex-1 overflow-hidden relative h-full">
+          {/* Sidebar - Fully Collapsible with Reduced Width */}
+          <div className={`
+              ${isSidebarOpen ? 'w-full md:w-48 border-b md:border-b-0 md:border-r opacity-100' : 'w-0 md:w-0 border-none opacity-0'} 
+              border-slate-800 bg-slate-900/50 flex flex-col transition-all duration-300 ease-in-out overflow-hidden z-10 relative
+          `}>
+               {/* Sidebar Content Wrapper */}
+               <div className="flex flex-col h-full w-full p-3 min-w-[180px]">
+                 
+                 <div className="text-xs text-slate-500 uppercase tracking-wider mb-3 px-2 font-semibold">Directory Structure</div>
 
-              {activeTab === 'btech' && (
-                 <div className="space-y-4 animate-in fade-in duration-300">
-                   <div className="text-cyan-400 mb-2 border-b border-cyan-500/30 pb-2 inline-block">
-                    $ ./view_grades.sh
-                  </div>
-                  
-                  {/* Semester 1 */}
-                  <div className="border border-slate-700 rounded bg-slate-900/30 overflow-hidden mb-3">
-                    <button 
-                        onClick={() => toggleSem('sem1')}
-                        className="w-full flex items-center justify-between p-3 hover:bg-slate-800 transition-colors"
-                    >
-                        <span className="flex items-center gap-2 text-xs"><FolderGit2 size={14} className="text-blue-400"/> Semester_01</span>
-                        <ChevronDown size={14} className={`transform transition-transform text-slate-500 ${isExpanded.sem1 ? 'rotate-180' : ''}`} />
-                    </button>
-                    {isExpanded.sem1 && (
-                        <div className="p-3 border-t border-slate-800 bg-slate-950/50 text-xs space-y-2">
-                            <div className="flex justify-between text-slate-400"><span>Data Structures</span><span className="text-green-400">A+</span></div>
-                            <div className="flex justify-between text-slate-400"><span>Calculus</span><span className="text-green-400">O</span></div>
-                            <div className="mt-2 pt-2 border-t border-slate-800 flex justify-between font-bold text-cyan-400">
-                                <span>SGPA:</span> <span>8.8</span>
-                            </div>
-                        </div>
-                    )}
-                  </div>
-
-                   {/* Semester 2 */}
-                   <div className="border border-slate-700 rounded bg-slate-900/30 overflow-hidden">
-                    <button 
-                        onClick={() => toggleSem('sem2')}
-                        className="w-full flex items-center justify-between p-3 hover:bg-slate-800 transition-colors"
-                    >
-                        <span className="flex items-center gap-2 text-xs"><FolderGit2 size={14} className="text-blue-400"/> Semester_02</span>
-                        <ChevronDown size={14} className={`transform transition-transform text-slate-500 ${isExpanded.sem2 ? 'rotate-180' : ''}`} />
-                    </button>
-                    {isExpanded.sem2 && (
-                        <div className="p-3 border-t border-slate-800 bg-slate-950/50 text-xs space-y-2">
-                             <div className="flex justify-between text-slate-400"><span>OOP (C++)</span><span className="text-green-400">O</span></div>
-                            <div className="flex justify-between text-slate-400"><span>Digital Logic</span><span className="text-green-400">A+</span></div>
-                            <div className="mt-2 pt-2 border-t border-slate-800 flex justify-between font-bold text-cyan-400">
-                                <span>SGPA:</span> <span>9.1</span>
-                            </div>
-                        </div>
-                    )}
-                  </div>
-                  <div className="text-xs text-yellow-500 mt-2 animate-pulse">_ Awaiting Semester 3 results...</div>
+                 <div className="flex flex-col gap-2">
+                    {[
+                      { id: 'btech', label: 'btech_repo', icon: FolderGit2 } 
+                    ].map(item => (
+                      <button
+                          key={item.id}
+                          onClick={() => { setActiveTab(item.id); if(window.innerWidth < 768) setIsSidebarOpen(false); }}
+                          className={`
+                            flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-sm whitespace-nowrap group/item w-full
+                            ${activeTab === item.id 
+                                ? 'bg-cyan-900/20 text-cyan-400 border border-cyan-500/30 shadow-[0_0_15px_rgba(6,182,212,0.1)]' 
+                                : 'text-slate-400 hover:bg-slate-800/80 border border-transparent hover:border-slate-700'}
+                          `}
+                      >
+                          <item.icon size={18} className={`flex-shrink-0 ${activeTab === item.id ? 'text-cyan-400' : 'text-slate-500 group-hover/item:text-slate-300'}`} />
+                          <span className="truncate font-medium">{item.label}</span>
+                      </button>
+                    ))}
                  </div>
-              )}
-           </div>
+               </div>
+          </div>
+
+          {/* Display Screen */}
+          <div className="flex-1 p-4 md:p-6 relative overflow-y-auto w-full bg-slate-950/30">
+               {/* Scanline overlay */}
+               <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-10 pointer-events-none bg-[length:100%_4px,3px_100%] opacity-20"></div>
+               
+               <div className="relative z-20">
+                  {activeTab === 'btech' && (
+                     <div className="space-y-4 animate-in fade-in duration-300">
+                       <div className="text-cyan-400 mb-4 border-b border-cyan-500/30 pb-2 inline-block font-mono text-sm md:text-base">
+                        $ ./view_grades.sh --summary
+                      </div>
+                      
+                      {/* Semester 1 */}
+                      <div className="border border-slate-700 rounded bg-slate-900/30 overflow-hidden mb-3">
+                        <button 
+                            onClick={() => toggleSem('sem1')}
+                            className="w-full flex items-center justify-between p-3 hover:bg-slate-800 transition-colors"
+                        >
+                            <span className="flex items-center gap-2 text-xs md:text-sm"><FolderGit2 size={16} className="text-blue-400"/> Semester_01</span>
+                            <ChevronDown size={16} className={`transform transition-transform text-slate-500 ${isExpanded.sem1 ? 'rotate-180' : ''}`} />
+                        </button>
+                        {isExpanded.sem1 && (
+                            <div className="p-4 border-t border-slate-800 bg-slate-950/50 text-xs md:text-sm space-y-4">
+                                <div>
+                                  <div className="flex justify-between text-slate-400 mb-1.5">
+                                      <span>Grade Point Average</span>
+                                      <span className="text-cyan-400 font-mono">8.15 / 10.0</span>
+                                  </div>
+                                  <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden border border-slate-700">
+                                      <div className="bg-gradient-to-r from-cyan-600 to-cyan-400 h-full shadow-[0_0_10px_rgba(34,211,238,0.5)]" style={{ width: '81.5%' }}></div>
+                                  </div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4 pt-2">
+                                   <div className="bg-slate-900/50 p-2 rounded border border-slate-800">
+                                      <span className="block text-[10px] text-slate-500 uppercase">Status</span>
+                                      <span className="text-green-400 font-bold">CLEARED</span>
+                                   </div>
+                                   <div className="bg-slate-900/50 p-2 rounded border border-slate-800">
+                                      <span className="block text-[10px] text-slate-500 uppercase">Credits</span>
+                                      <span className="text-white font-mono">20.5</span>
+                                   </div>
+                                </div>
+                                <div className="pt-2 border-t border-slate-800 flex justify-between items-center">
+                                    <span className="text-slate-400">Final SGPA:</span>
+                                    <span className="font-mono text-xl font-bold text-cyan-300">8.15</span>
+                                </div>
+                            </div>
+                        )}
+                      </div>
+
+                       {/* Semester 2 */}
+                       <div className="border border-slate-700 rounded bg-slate-900/30 overflow-hidden">
+                        <button 
+                            onClick={() => toggleSem('sem2')}
+                            className="w-full flex items-center justify-between p-3 hover:bg-slate-800 transition-colors"
+                        >
+                            <span className="flex items-center gap-2 text-xs md:text-sm"><FolderGit2 size={16} className="text-blue-400"/> Semester_02</span>
+                            <ChevronDown size={16} className={`transform transition-transform text-slate-500 ${isExpanded.sem2 ? 'rotate-180' : ''}`} />
+                        </button>
+                        {isExpanded.sem2 && (
+                            <div className="p-4 border-t border-slate-800 bg-slate-950/50 text-xs md:text-sm space-y-4">
+                                 <div>
+                                  <div className="flex justify-between text-slate-400 mb-1.5">
+                                      <span>Grade Point Average</span>
+                                      <span className="text-cyan-400 font-mono">8.06 / 10.0</span>
+                                  </div>
+                                  <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden border border-slate-700">
+                                      <div className="bg-gradient-to-r from-blue-600 to-blue-400 h-full shadow-[0_0_10px_rgba(59,130,246,0.5)]" style={{ width: '80.6%' }}></div>
+                                  </div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4 pt-2">
+                                   <div className="bg-slate-900/50 p-2 rounded border border-slate-800">
+                                      <span className="block text-[10px] text-slate-500 uppercase">Status</span>
+                                      <span className="text-green-400 font-bold">CLEARED</span>
+                                   </div>
+                                   <div className="bg-slate-900/50 p-2 rounded border border-slate-800">
+                                      <span className="block text-[10px] text-slate-500 uppercase">Credits</span>
+                                      <span className="text-white font-mono">22.0</span>
+                                   </div>
+                                </div>
+                                <div className="pt-2 border-t border-slate-800 flex justify-between items-center">
+                                    <span className="text-slate-400">Final SGPA:</span>
+                                    <span className="font-mono text-xl font-bold text-blue-300">8.06</span>
+                                </div>
+                            </div>
+                        )}
+                      </div>
+                      <div className="text-xs text-yellow-500 mt-4 animate-pulse font-mono">_ Awaiting Semester 3 results...</div>
+                     </div>
+                  )}
+               </div>
+          </div>
       </div>
     </div>
   );
@@ -673,8 +692,8 @@ export default function App() {
           </div>
           
           {/* Desktop Menu */}
-          <div className="hidden md:flex space-x-8 text-sm font-medium">
-            {['About', 'Skills', 'Academic', 'Experience', 'Projects', 'Contact'].map((item) => (
+          <div className="hidden md:flex space-x-6 text-sm font-medium">
+            {['About', 'Skills', 'Academic', 'Experience', 'Projects', 'Certificates', 'Achievements', 'Contact'].map((item) => (
               <button 
                 key={item}
                 onClick={() => scrollTo(item.toLowerCase())}
@@ -696,7 +715,7 @@ export default function App() {
         {/* Mobile Dropdown */}
         {isMobileMenuOpen && (
           <div className="md:hidden absolute top-full left-0 w-full bg-slate-950 border-b border-slate-800 p-4 flex flex-col gap-4 animate-in slide-in-from-top-2 duration-200 shadow-2xl">
-            {['About', 'Skills', 'Academic', 'Experience', 'Projects', 'Contact'].map((item) => (
+            {['About', 'Skills', 'Academic', 'Experience', 'Projects', 'Certificates', 'Achievements', 'Contact'].map((item) => (
               <button 
                 key={item}
                 onClick={() => scrollTo(item.toLowerCase())}
@@ -860,22 +879,44 @@ export default function App() {
                 {/* Left Column: Timeline */}
                 <div className="space-y-12">
                   {[
-                    { year: "Current", title: "B.Tech CSE (Data Science)", desc: "Specializing in Data Structures, Algorithms, and Machine Learning concepts.", status: "In Progress" },
-                    { year: "2023", title: "Higher Secondary", desc: "Completed with focus on Physics, Chemistry, and Mathematics.", status: "Completed" },
-                    { year: "2021", title: "Secondary School", desc: "Foundation in Computer Applications and Sciences.", status: "Completed" }
+                    { 
+                      tag: "Degree", 
+                      title: "B.Tech CSE (Data Science)", 
+                      desc: "Mastering the art of data with Algorithms & Neural Networks.", 
+                      badge: "Pursuing" 
+                    },
+                    { 
+                      tag: "Campus", 
+                      title: "Chandigarh Group of Colleges, Landran", 
+                      desc: "Fostering innovation and technical excellence in Mohali.", 
+                      badge: "Institute" 
+                    },
+                    { 
+                      tag: "Status", 
+                      title: "2nd Year (Undergraduate)", 
+                      desc: "Deep diving into core computer science concepts and system design.", 
+                      badge: "Current" 
+                    }
                   ].map((item, idx) => (
-                    <div key={idx} className="relative pl-10 border-l-2 border-slate-800">
-                      <div className={`absolute -left-[9px] top-0 w-4 h-4 rounded-full ${item.status === 'In Progress' ? 'bg-cyan-500 animate-pulse' : 'bg-slate-600'}`}></div>
+                    <div key={idx} className="relative pl-10 border-l-2 border-slate-800 group">
+                      {/* Glowing Dot for all items as they are current/relevant */}
+                      <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-cyan-500 shadow-[0_0_10px_rgba(6,182,212,0.6)] group-hover:scale-125 transition-transform"></div>
+                      
                       <div className="mb-2 flex items-center gap-3">
-                        <span className="text-cyan-400 font-mono text-xs md:text-sm border border-cyan-900 bg-cyan-900/20 px-2 py-0.5 rounded">
-                          {item.year}
+                        <span className="text-cyan-400 font-mono text-xs md:text-sm border border-cyan-900 bg-cyan-900/20 px-2 py-0.5 rounded shadow-[0_0_5px_rgba(6,182,212,0.2)]">
+                          {item.tag}
                         </span>
-                        <span className={`text-[10px] md:text-xs px-2 py-0.5 rounded-full ${item.status === 'In Progress' ? 'bg-green-900 text-green-300' : 'bg-slate-800 text-slate-400'}`}>
-                          {item.status}
+                        <span className="text-[10px] md:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 group-hover:border-cyan-500/50 group-hover:text-cyan-300 transition-colors">
+                          {item.badge}
                         </span>
                       </div>
-                      <h3 className="text-lg md:text-xl font-bold text-slate-200">{item.title}</h3>
-                      <p className="text-sm md:text-base text-slate-400 mt-2">{item.desc}</p>
+                      
+                      <h3 className="text-lg md:text-xl font-bold text-slate-200 group-hover:text-cyan-400 transition-colors">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm md:text-base text-slate-400 mt-2 leading-relaxed">
+                        {item.desc}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -927,6 +968,51 @@ export default function App() {
                     <p className="text-slate-400 text-sm md:text-base">Innovative projects are in the pipeline.</p>
                   </div>
                   <div className="absolute inset-0 opacity-20 bg-gradient-to-bl from-blue-500 to-pink-600 blur-2xl transform scale-150"></div>
+                </TiltCard>
+              </div>
+            </div>
+          </RevealOnScroll>
+        </div>
+      </section>
+
+      {/* Certificates & Achievements Section */}
+      <section className="py-16 md:py-24 px-6 relative">
+        <div className="max-w-6xl mx-auto">
+          <RevealOnScroll>
+            <div className="grid md:grid-cols-2 gap-12">
+              {/* Certificates Column */}
+              <div id="certificates">
+                <div className="flex items-center gap-3 mb-8">
+                  <Award className="w-8 h-8 text-cyan-400" />
+                  <h2 className="text-2xl md:text-3xl font-bold">Certificates</h2>
+                </div>
+                <TiltCard className="relative group overflow-hidden rounded-2xl bg-slate-950 border border-slate-800 aspect-video flex flex-col items-center justify-center p-8 text-center shadow-2xl">
+                  <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center transition-opacity">
+                    <div className="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center mb-4 border border-cyan-500/30">
+                      <Award className="w-8 h-8 text-cyan-400 animate-pulse" />
+                    </div>
+                    <h3 className="text-xl md:text-2xl font-bold text-white mb-2">Certification In Progress...</h3>
+                    <p className="text-slate-400 text-sm md:text-base">Will be uploaded soon.</p>
+                  </div>
+                  <div className="absolute inset-0 opacity-20 bg-gradient-to-br from-yellow-500 to-orange-600 blur-2xl transform scale-150"></div>
+                </TiltCard>
+              </div>
+
+              {/* Achievements Column */}
+              <div id="achievements">
+                <div className="flex items-center gap-3 mb-8">
+                  <Trophy className="w-8 h-8 text-cyan-400" />
+                  <h2 className="text-2xl md:text-3xl font-bold">Achievements</h2>
+                </div>
+                <TiltCard className="relative group overflow-hidden rounded-2xl bg-slate-950 border border-slate-800 aspect-video flex flex-col items-center justify-center p-8 text-center shadow-2xl">
+                   <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center">
+                    <div className="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center mb-4 border border-cyan-500/30">
+                      <Trophy className="w-8 h-8 text-cyan-400 animate-pulse" />
+                    </div>
+                    <h3 className="text-xl md:text-2xl font-bold text-white mb-2">Unlocking Achievements...</h3>
+                    <p className="text-slate-400 text-sm md:text-base">Will be uploaded soon.</p>
+                  </div>
+                  <div className="absolute inset-0 opacity-20 bg-gradient-to-bl from-green-500 to-emerald-600 blur-2xl transform scale-150"></div>
                 </TiltCard>
               </div>
             </div>
